@@ -20,5 +20,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     throw new Error(message);
   }
 
-  return res.json() as Promise<T>;
+  const json = await res.json() as unknown;
+  if (json !== null && typeof json === 'object' && !Array.isArray(json) && 'data' in (json as object)) {
+    return (json as { data: T }).data;
+  }
+  return json as T;
 }
