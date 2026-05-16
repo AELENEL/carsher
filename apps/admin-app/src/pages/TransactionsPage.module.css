@@ -1,0 +1,39 @@
+.pageTitle { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  text-align: left;
+  padding: 8px 12px;
+  color: #555;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #1e1e3a;
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #1e1e3a;
+  color: #ccc;
+  vertical-align: middle;
+}
+
+.date { color: #888; font-size: 13px; white-space: nowrap; }
+.mono { font-family: monospace; color: #888; }
+.positive { color: #22c55e; font-weight: 600; }
+.negative { color: #ef4444; font-weight: 600; }
+
+.statusBadge {
+  font-size: 12px;
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.empty { text-align: center; color: #555; padding: 40px 0; }
