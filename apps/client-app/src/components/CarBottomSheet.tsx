@@ -50,7 +50,7 @@ export default function CarBottomSheet({ car, onClose }: Props) {
       setActiveTrip(trip, car);
       onClose();
     } catch (err) {
-      setError((err as Error).message);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
