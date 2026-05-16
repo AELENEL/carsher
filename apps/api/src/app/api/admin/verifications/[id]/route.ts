@@ -10,7 +10,7 @@ const schema = z.object({
 });
 
 export const PUT = withAdmin(async (req: AuthedRequest): Promise<NextResponse> => {
-  const id = req.url.split('/').at(-1)!;
+  const id = new URL(req.url).pathname.split('/').at(-1)!;
   const body = await req.json();
   const parsed = schema.safeParse(body);
 

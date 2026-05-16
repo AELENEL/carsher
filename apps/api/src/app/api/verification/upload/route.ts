@@ -30,7 +30,7 @@ export const POST = withAuth(async (req: AuthedRequest): Promise<NextResponse> =
 
   // Update or create verification record
   const existing = await prisma.verification.findFirst({
-    where: { userId: req.user.userId, status: { not: 'rejected' } },
+    where: { userId: req.user.userId, status: 'pending' },
     orderBy: { createdAt: 'desc' },
   });
 

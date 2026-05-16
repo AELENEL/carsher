@@ -1,3 +1,5 @@
+import { randomInt } from 'crypto';
+
 export async function sendOtp(phone: string, code: string): Promise<void> {
   const message = `CarsshareKg: ваш код ${code}. Действует 5 минут.`;
 
@@ -19,5 +21,5 @@ export async function sendOtp(phone: string, code: string): Promise<void> {
 }
 
 export function generateOtpCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString();
 }

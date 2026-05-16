@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { redis } from '@/lib/redis';
 import { signAccessToken, signRefreshToken } from '@/lib/jwt';
 import type { ApiError, User } from '@carssharekg/shared-types';
 
@@ -10,7 +11,15 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json<ApiError>(
+      { error: 'Неверный формат запроса', code: 'VALIDATION_ERROR' },
+      { status: 400 }
+    );
+  }
   const parsed = schema.safeParse(body);
 
   if (!parsed.success) {
@@ -22,24 +31,33 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const { phone, code } = parsed.data;
 
-  const otp = await prisma.otpCode.findFirst({
+  // Rate limit: 10 verify attempts per phone per hour
+  const verifyRateKey = `otp:verify:${phone}`;
+  const attempts = await redis.incr(verifyRateKey);
+  if (attempts === 1) await redis.expire(verifyRateKey, 3600);
+  if (attempts > 10) {
+    return NextResponse.json<ApiError>(
+      { error: 'Слишком много попыток. Попробуйте через час.', code: 'VALIDATION_ERROR' },
+      { status: 429 }
+    );
+  }
+
+  const updated = await prisma.otpCode.updateMany({
     where: {
       phone,
       code,
       used: false,
       expiresAt: { gt: new Date() },
     },
-    orderBy: { createdAt: 'desc' },
+    data: { used: true },
   });
 
-  if (!otp) {
+  if (updated.count === 0) {
     return NextResponse.json<ApiError>(
       { error: 'Неверный или истёкший код', code: 'VALIDATION_ERROR' },
       { status: 400 }
     );
   }
-
-  await prisma.otpCode.update({ where: { id: otp.id }, data: { used: true } });
 
   let user = await prisma.user.findUnique({ where: { phone } });
   if (!user) {

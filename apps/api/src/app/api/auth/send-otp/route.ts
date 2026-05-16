@@ -10,7 +10,15 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json<ApiError>(
+      { error: 'Неверный формат запроса', code: 'VALIDATION_ERROR' },
+      { status: 400 }
+    );
+  }
   const parsed = schema.safeParse(body);
 
   if (!parsed.success) {
@@ -24,8 +32,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   // Rate limit: 5 requests per hour per phone
   const rateLimitKey = `otp:rate:${phone}`;
-  const count = await redis.incr(rateLimitKey);
-  if (count === 1) await redis.expire(rateLimitKey, 3600);
+  const pipeline = redis.pipeline();
+  pipeline.incr(rateLimitKey);
+  pipeline.expire(rateLimitKey, 3600, 'NX'); // NX = only set expiry if key has no TTL
+  const results = await pipeline.exec();
+  const count = (results?.[0]?.[1] as number) ?? 0;
   if (count > 5) {
     return NextResponse.json<ApiError>(
       { error: 'Слишком много запросов. Попробуйте через час.', code: 'VALIDATION_ERROR' },
