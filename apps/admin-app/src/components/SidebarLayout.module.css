@@ -1,0 +1,60 @@
+.root {
+  display: flex;
+  height: 100dvh;
+}
+
+.sidebar {
+  width: 200px;
+  background: #0a0a18;
+  border-right: 1px solid #1e1e3a;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3b82f6;
+  padding: 0 16px;
+  margin-bottom: 24px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #555;
+  font-size: 14px;
+  transition: color 0.15s;
+  border-left: 2px solid transparent;
+}
+
+.active {
+  color: #3b82f6;
+  background: #1e1e3a;
+  border-left-color: #3b82f6;
+}
+
+.badge {
+  margin-left: auto;
+  background: #f59e0b;
+  color: #000;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.main {
+  flex: 1;
+  overflow: auto;
+  padding: 32px;
+}
