@@ -1,0 +1,39 @@
+.container {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 0 24px;
+}
+
+.title {
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.docList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.successBox {
+  margin-top: 24px;
+  padding: 16px;
+  background: #1e2e1e;
+  border-radius: 8px;
+}
+
+.successText {
+  color: #4ade80;
+  margin: 0;
+}
+
+.counter {
+  margin-top: 16px;
+  color: #666;
+  font-size: 14px;
+}

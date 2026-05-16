@@ -1,0 +1,22 @@
+.uploadLabel {
+  display: block;
+  padding: 16px;
+  border: 1px dashed #555;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  color: #888;
+  background: #1a1a2e;
+  transition: all 0.2s;
+}
+
+.uploaded {
+  border-color: #4ade80;
+  color: #4ade80;
+  background: #0f2e0f;
+}
+
+.loading {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

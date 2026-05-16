@@ -1,0 +1,88 @@
+.container {
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 0 24px;
+}
+
+.title {
+  margin-bottom: 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 32px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #ccc;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1a1a2e;
+  color: #fff;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #3b82f6;
+}
+
+.inputOtp {
+  composes: input;
+  font-size: 24px;
+  letter-spacing: 12px;
+  text-align: center;
+}
+
+.error {
+  color: #ef4444;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.btnPrimary {
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnSecondary {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: transparent;
+  color: #888;
+  border: 1px solid #333;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.hint {
+  margin-bottom: 16px;
+  color: #aaa;
+  font-size: 14px;
+}
