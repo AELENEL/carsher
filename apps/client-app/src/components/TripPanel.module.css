@@ -1,0 +1,55 @@
+.panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  background: #12122a;
+  border-radius: 16px 16px 0 0;
+  padding: 12px 20px 28px;
+}
+.handle {
+  width: 36px;
+  height: 4px;
+  background: #333;
+  border-radius: 2px;
+  margin: 0 auto 14px;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.status { font-size: 13px; font-weight: 600; }
+.timer {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.carName { color: #888; font-size: 13px; margin-bottom: 10px; }
+.cost { color: #fff; font-size: 16px; margin-bottom: 14px; }
+.startBtn {
+  width: 100%;
+  padding: 14px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.endBtn {
+  width: 100%;
+  padding: 14px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.startBtn:disabled, .endBtn:disabled { opacity: 0.6; cursor: not-allowed; }

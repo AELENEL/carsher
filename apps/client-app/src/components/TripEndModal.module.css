@@ -1,0 +1,53 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+.modal {
+  background: #1a1a2e;
+  border-radius: 16px;
+  padding: 32px 24px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+.icon {
+  width: 56px;
+  height: 56px;
+  background: #22c55e22;
+  color: #22c55e;
+  border-radius: 50%;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.sub { color: #888; font-size: 14px; margin-bottom: 24px; }
+.stats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #12122a;
+  border-radius: 8px;
+}
+.statLabel { color: #888; font-size: 14px; }
+.statValue { color: #fff; font-weight: 600; }
+.closeBtn {
+  width: 100%;
+  padding: 14px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
