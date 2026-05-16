@@ -31,13 +31,12 @@ export const PUT = withAuth(async (req: AuthedRequest, ctx?: RouteContext): Prom
     );
   }
 
+  let lockFailed = false;
   try {
     await lockCar(trip.car.iotDeviceId);
   } catch {
-    return NextResponse.json<ApiError>(
-      { error: 'Не удалось заблокировать машину', code: 'IOT_COMMAND_FAILED' },
-      { status: 502 }
-    );
+    lockFailed = true;
+    console.error(`[TRIP_END] Lock failed for car ${trip.car.iotDeviceId}, completing trip anyway`);
   }
 
   const now = new Date();
@@ -60,10 +59,7 @@ export const PUT = withAuth(async (req: AuthedRequest, ctx?: RouteContext): Prom
       },
     }),
     prisma.car.update({ where: { id: trip.carId }, data: { status: 'available' } }),
-    prisma.user.update({
-      where: { id: trip.userId },
-      data: { balance: { decrement: totalCost } },
-    }),
+    prisma.$executeRaw`UPDATE users SET balance = GREATEST(0, balance - ${totalCost}) WHERE id = ${trip.userId}`,
     prisma.transaction.create({
       data: {
         userId: trip.userId,
@@ -78,5 +74,5 @@ export const PUT = withAuth(async (req: AuthedRequest, ctx?: RouteContext): Prom
 
   broadcastCarStatus(trip.carId, 'available');
 
-  return NextResponse.json({ data: { id, status: 'completed', totalCost } });
+  return NextResponse.json({ data: { id, status: 'completed', totalCost, lockFailed } });
 });

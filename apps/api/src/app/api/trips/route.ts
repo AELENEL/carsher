@@ -40,6 +40,17 @@ async function createTrip(req: AuthedRequest): Promise<NextResponse> {
     );
   }
 
+  // Check user has no active trip
+  const activeTrip = await prisma.trip.findFirst({
+    where: { userId, status: { in: ['reserved', 'active', 'parking'] } },
+  });
+  if (activeTrip) {
+    return NextResponse.json<ApiError>(
+      { error: 'У вас уже есть активная поездка', code: 'VALIDATION_ERROR' },
+      { status: 409 }
+    );
+  }
+
   // Check car is available
   const car = await prisma.car.findUnique({ where: { id: carId } });
   if (!car || car.status !== 'available') {
@@ -58,25 +69,30 @@ async function createTrip(req: AuthedRequest): Promise<NextResponse> {
     );
   }
 
-  // Create trip and reserve car atomically
-  const [trip] = await prisma.$transaction([
-    prisma.trip.create({
-      data: { userId, carId, status: 'reserved' },
-    }),
-    prisma.car.update({
-      where: { id: carId },
+  // Create trip and reserve car atomically — only if car is still available
+  const result = await prisma.$transaction(async (tx) => {
+    const updated = await tx.car.updateMany({
+      where: { id: carId, status: 'available' },
       data: { status: 'reserved' },
-    }),
-  ]);
+    });
+
+    if (updated.count === 0) {
+      throw new Error('CAR_UNAVAILABLE');
+    }
+
+    return tx.trip.create({
+      data: { userId, carId, status: 'reserved' },
+    });
+  });
 
   broadcastCarStatus(carId, 'reserved');
 
   const data: Trip = {
-    id: trip.id,
-    userId: trip.userId,
-    carId: trip.carId,
-    status: trip.status as Trip['status'],
-    reservedAt: trip.reservedAt.toISOString(),
+    id: result.id,
+    userId: result.userId,
+    carId: result.carId,
+    status: result.status as Trip['status'],
+    reservedAt: result.reservedAt.toISOString(),
   };
 
   return NextResponse.json({ data }, { status: 201 });

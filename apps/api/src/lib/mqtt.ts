@@ -22,45 +22,49 @@ export function startMqttListener(): void {
   });
 
   client.on('message', async (topic, payload) => {
-    // topic: concox/<device_id>/location
-    const deviceId = topic.split('/')[1];
-    const data = JSON.parse(payload.toString()) as {
-      lat: number;
-      lng: number;
-      speed: number;
-      ts: number;
-    };
+    try {
+      // topic: concox/<device_id>/location
+      const deviceId = topic.split('/')[1];
+      const data = JSON.parse(payload.toString()) as {
+        lat: number;
+        lng: number;
+        speed: number;
+        ts: number;
+      };
 
-    lastSeen.set(deviceId, Date.now());
+      lastSeen.set(deviceId, Date.now());
 
-    const car = await prisma.car.findUnique({ where: { iotDeviceId: deviceId } });
-    if (!car) return;
+      const car = await prisma.car.findUnique({ where: { iotDeviceId: deviceId } });
+      if (!car) return;
 
-    // Update last position
-    await prisma.car.update({
-      where: { id: car.id },
-      data: { lastLat: data.lat, lastLng: data.lng },
-    });
+      // Update last position
+      await prisma.car.update({
+        where: { id: car.id },
+        data: { lastLat: data.lat, lastLng: data.lng },
+      });
 
-    // Record GPS event
-    await prisma.gpsEvent.create({
-      data: {
+      // Record GPS event
+      await prisma.gpsEvent.create({
+        data: {
+          carId: car.id,
+          lat: data.lat,
+          lng: data.lng,
+          speedKmh: Math.round(data.speed),
+          recordedAt: new Date(data.ts),
+        },
+      });
+
+      // Broadcast to clients
+      broadcastCarPosition({
         carId: car.id,
         lat: data.lat,
         lng: data.lng,
         speedKmh: Math.round(data.speed),
-        recordedAt: new Date(data.ts),
-      },
-    });
-
-    // Broadcast to clients
-    broadcastCarPosition({
-      carId: car.id,
-      lat: data.lat,
-      lng: data.lng,
-      speedKmh: Math.round(data.speed),
-      recordedAt: new Date(data.ts).toISOString(),
-    });
+        recordedAt: new Date(data.ts).toISOString(),
+      });
+    } catch (err) {
+      console.error('[MQTT] Error processing message:', (err as Error).message);
+    }
   });
 
   client.on('error', (err) => {
