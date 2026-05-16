@@ -10,8 +10,14 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   });
 
   if (!res.ok) {
-    const err = await res.json() as { error: string };
-    throw new Error(err.error ?? 'Request failed');
+    let message = 'Request failed';
+    try {
+      const err = await res.json() as { error: string };
+      message = err.error ?? message;
+    } catch {
+      // non-JSON error response
+    }
+    throw new Error(message);
   }
 
   return res.json() as Promise<T>;
