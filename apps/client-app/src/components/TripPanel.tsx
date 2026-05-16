@@ -32,11 +32,13 @@ const STATUS_COLORS: Record<string, string> = {
 export default function TripPanel({ trip, car }: Props) {
   const [elapsed, setElapsed] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [endedTrip, setEndedTrip] = useState<Trip | null>(null);
   const { setActiveTrip, clearActiveTrip } = useTripStore();
 
   useEffect(() => {
     const base = trip.startedAt ?? trip.reservedAt;
+    if (!base) return;
     const origin = new Date(base).getTime();
     const tick = () => setElapsed(Math.floor((Date.now() - origin) / 1000));
     tick();
@@ -53,6 +55,8 @@ export default function TripPanel({ trip, car }: Props) {
     try {
       const updated = await apiFetch<Trip>(`/trips/${trip.id}/start`, { method: 'POST' });
       setActiveTrip(updated, car);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -63,6 +67,8 @@ export default function TripPanel({ trip, car }: Props) {
     try {
       const ended = await apiFetch<Trip>(`/trips/${trip.id}/end`, { method: 'POST' });
       setEndedTrip(ended);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -73,7 +79,7 @@ export default function TripPanel({ trip, car }: Props) {
       <div className={styles.panel}>
         <div className={styles.handle} />
         <div className={styles.header}>
-          <span className={styles.status} style={{ color: STATUS_COLORS[trip.status] }}>
+          <span className={styles.status} style={{ color: STATUS_COLORS[trip.status] ?? '#888' }}>
             ● {STATUS_LABELS[trip.status] ?? trip.status}
           </span>
           <span className={styles.timer}>{formatDuration(elapsed)}</span>
@@ -82,6 +88,7 @@ export default function TripPanel({ trip, car }: Props) {
         {trip.startedAt && (
           <p className={styles.cost}>≈ {estimatedCost} сом</p>
         )}
+        {error && <p style={{ color: '#ef4444', fontSize: 13, margin: '0 0 8px' }}>{error}</p>}
         {trip.status === 'reserved' && (
           <button className={styles.startBtn} onClick={handleStart} disabled={loading}>
             {loading ? 'Запуск...' : 'Начать поездку'}

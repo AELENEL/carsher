@@ -9,7 +9,10 @@ interface Props {
 }
 
 function formatDuration(startedAt: string, endedAt: string) {
-  const ms = new Date(endedAt).getTime() - new Date(startedAt).getTime();
+  const start = new Date(startedAt).getTime();
+  const end = new Date(endedAt).getTime();
+  if (isNaN(start) || isNaN(end)) return '—';
+  const ms = end - start;
   const m = Math.floor(ms / 60000);
   const s = Math.floor((ms % 60000) / 1000);
   return `${m} мин ${s} с`;

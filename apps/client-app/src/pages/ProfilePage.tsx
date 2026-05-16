@@ -41,8 +41,8 @@ export default function ProfilePage() {
       <span
         className={styles.badge}
         style={{
-          color: STATUS_COLORS[user.status],
-          borderColor: `${STATUS_COLORS[user.status]}44`,
+          color: STATUS_COLORS[user.status] ?? '#666',
+          borderColor: `${STATUS_COLORS[user.status] ?? '#666'}44`,
         }}
       >
         {STATUS_LABELS[user.status] ?? user.status}
