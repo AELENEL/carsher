@@ -66,7 +66,7 @@ export const POST = withAuth(async (req: AuthedRequest): Promise<NextResponse> =
     });
 
     return NextResponse.json<ApiError>(
-      { error: 'Ошибка платёжного провайдера', code: 'VALIDATION_ERROR' },
+      { error: 'Ошибка платёжного провайдера', code: 'PROVIDER_ERROR' },
       { status: 502 }
     );
   }
