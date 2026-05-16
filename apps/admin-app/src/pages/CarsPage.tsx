@@ -24,6 +24,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function CarsPage() {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
+  const [toggleError, setToggleError] = useState('');
 
   const { data: cars = [] } = useQuery({
     queryKey: ['admin', 'cars'],
@@ -31,12 +32,17 @@ export default function CarsPage() {
   });
 
   async function toggleMaintenance(car: Car) {
+    setToggleError('');
     const next = car.status === 'maintenance' ? 'available' : 'maintenance';
-    await apiFetch(`/admin/cars/${car.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: next }),
-    });
-    queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
+    try {
+      await apiFetch(`/admin/cars/${car.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: next }),
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
+    } catch (err) {
+      setToggleError(err instanceof Error ? err.message : String(err));
+    }
   }
 
   function handleFormSuccess() {
@@ -50,6 +56,8 @@ export default function CarsPage() {
         <h2 className={styles.pageTitle}>Автомобили</h2>
         <button className={styles.addBtn} onClick={() => setShowForm(true)}>+ Добавить</button>
       </div>
+
+      {toggleError && <p style={{ color: '#ef4444', fontSize: 13, marginBottom: 12 }}>{toggleError}</p>}
 
       <table className={styles.table}>
         <thead>
