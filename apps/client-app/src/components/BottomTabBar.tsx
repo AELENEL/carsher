@@ -16,7 +16,7 @@ export default function BottomTabBar() {
           to={tab.to}
           end={tab.end}
           className={({ isActive }) =>
-            [styles.tab, isActive ? styles.active : ''].join(' ')
+            [styles.tab, isActive && styles.active].filter(Boolean).join(' ')
           }
         >
           <span className={styles.icon}>{tab.icon}</span>
